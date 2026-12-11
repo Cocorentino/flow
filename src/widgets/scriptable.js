@@ -44,7 +44,7 @@ function ringV(parent,percent,value,v,size){
  const n=Math.max(0,Math.min(100,Number(percent)||0));
  if(n>0){const path=new Path(),points=[];for(let i=0;i<=Math.max(1,Math.ceil(n*2));i++){const angle=-Math.PI/2+2*Math.PI*n/100*i/Math.max(1,Math.ceil(n*2));points.push(new Point(c+radius*Math.cos(angle),c+radius*Math.sin(angle)));}
  path.addLines(points);ctx.addPath(path);ctx.setStrokeColor(new Color(v.color));ctx.setLineWidth(width);ctx.strokePath();ctx.setFillColor(new Color(v.color));for(const p of [points[0],points[points.length-1]])ctx.fillEllipse(new Rect(p.x-width/2,p.y-width/2,width,width));}
- ctx.setFont(Font.boldSystemFont(size*.25));ctx.setTextColor(new Color(v.foreground));ctx.setTextAlignedCenter();ctx.drawTextInRect(String(value).replace(/\s/g,""),new Rect(0,size*.35,size,size*.36));
+ ctx.setFont(Font.boldSystemFont(size*(String(value).replace(/\s/g,"").length>4?.18:.25)));ctx.setTextColor(new Color(v.foreground));ctx.setTextAlignedCenter();ctx.drawTextInRect(String(value).replace(/\s/g,""),new Rect(0,size*.35,size,size*.36));
  const im=parent.addImage(ctx.getImage());im.imageSize=new Size(size,size);
 }
 function chartV(parent,trend,v,width,height){
@@ -74,7 +74,7 @@ function render(snapshot,id,mode,theme,stale,familyOverride){
  const v=widgetVisual(id,actualMode,theme),limits=widgetFamilyLimits(family);
  const grad=new LinearGradient();grad.startPoint=new Point(0,0);grad.endPoint=new Point(1,1);grad.colors=[new Color(v.background),new Color(actualMode==="light"?"#ffffff":"#10151c")];grad.locations=[0,1];w.backgroundGradient=grad;
  w.setPadding(small?12:15,small?12:16,small?11:13,small?12:16);
- w.refreshAfterDate=new Date(Date.now()+20*60000);w.url=FLOW+"?page="+meta.page;
+ w.refreshAfterDate=new Date(Date.now()+20*60000);w.url=FLOW+"?page="+meta.page+(id==="quick"?"&capture=1":id==="focus"?"&focus=1":"");
  const h=w.addStack();h.centerAlignContent();iconV(h,v.symbol,13,v.color);h.addSpacer(5);textV(h,v.label,11,v.color,"bold");h.addSpacer();if(!small)textV(h,"flow.",12,v.muted,"bold");
  w.addSpacer(small?4:8);
  if(!item){w.addSpacer();centerV(w,s=>iconV(s,"lock.shield",28,v.color));centerV(w,s=>textV(s,"Connexion",18,v.foreground,"bold"));centerV(w,s=>textV(s,"Ouvrir Scriptable",11,v.muted));w.addSpacer();w.url="scriptable:///run?scriptName="+encodeURIComponent(Script.name());return w;}
@@ -96,8 +96,8 @@ function render(snapshot,id,mode,theme,stale,familyOverride){
   textV(w,item.primary,small?27:33,v.foreground,"bold");textV(w,"À faire",11,v.muted,"medium");w.addSpacer(5);
   if(rows.length)listV(w,rows,v,small?1:large?5:2,"priority");else emptyV(w,"Tout est à jour",v);w.addSpacer();break;
  case "fitness":
-  if(small){centeredHero("figure.run",item.primary,"Activités prévues");}
-  else{twoColumn(l=>{iconV(l,"figure.run",large?58:42,v.color);hero(l,item.primary,"Activités",large?42:28);},r=>{if(rows.length)listV(r,rows,v,large?5:3,"checklist");else emptyV(r,"Aucune activité prévue",v);});w.addSpacer();}
+  if(small){centerV(w,s=>ringV(s,item.percent,item.primary,v,80));centerV(w,s=>textV(s,item.secondary,10,v.muted,"medium","center"));w.addSpacer();}
+  else{twoColumn(l=>ringV(l,item.percent,item.primary,v,large?132:94),r=>{textV(r,item.secondary,15,v.foreground,"bold","left",2);r.addSpacer(5);if(rows.length)listV(r,rows,v,large?5:2,"checklist");else emptyV(r,"Aucune activité prévue",v);});w.addSpacer();}
   break;
  case "streak":centeredHero("flame.fill",item.primary,"Jours réussis");if(large&&item.trend)centerV(w,s=>chartV(s,item.trend,v,190,75));break;
  case "focus":
