@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
+  LayoutGrid,
   CircleCheck,
   Utensils,
   ShoppingBasket,
@@ -24,13 +25,16 @@ import { Groceries } from './pages/Groceries';
 import { Tasks } from './pages/Tasks';
 import { Wellbeing } from './pages/Wellbeing';
 import { Family } from './pages/Family';
+import { WidgetStudio } from './pages/WidgetStudio';
+import { DesktopWidgets } from './pages/DesktopWidgets';
+import { WidgetBridge } from './widgets/bridge';
 import { Settings } from './pages/Settings';
 import { DevicePreview } from './components/DevicePreview';
 import { useReminders } from './reminders';
 import { useAuth } from './data/auth';
 import { PasswordRecovery } from './components/PasswordRecovery';
 export type Page =
-  'accueil' | 'routines' | 'repas' | 'courses' | 'taches' | 'bienetre' | 'famille' | 'reglages';
+  'accueil' | 'routines' | 'repas' | 'courses' | 'taches' | 'bienetre' | 'famille' | 'reglages' | 'widgets';
 const navigation = [
   { id: 'accueil', label: 'Aujourd’hui', icon: LayoutDashboard },
   { id: 'routines', label: 'Mes routines', icon: CircleCheck },
@@ -39,12 +43,13 @@ const navigation = [
   { id: 'taches', label: 'Mes tâches', icon: ListTodo },
   { id: 'bienetre', label: 'Pour moi', icon: Heart },
   { id: 'famille', label: 'Famille', icon: Users },
+  { id: 'widgets', label: 'Widget Studio', icon: LayoutGrid },
   { id: 'reglages', label: 'Réglages', icon: Settings2 },
 ] as const;
 export default function App() {
   const { recovery } = useAuth();
   const { ready, scope, online, user, pending, conflicts, syncStatus } = useFlow();
-  const [page, setPage] = useState<Page>((sessionStorage.getItem('flow-page') as Page) || 'accueil'),
+  const [page, setPage] = useState<Page>(()=>{const requested=new URLSearchParams(location.search).get('page')||sessionStorage.getItem('flow-page');return navigation.some(n=>n.id===requested)?requested as Page:'accueil';}),
     [menu, setMenu] = useState(false),
     [update, setUpdate] = useState<ServiceWorkerRegistration | null>(null);
   useReminders();
@@ -61,8 +66,10 @@ export default function App() {
   }, []);
   if (recovery !== 'none') return <PasswordRecovery />;
   if (new URLSearchParams(location.search).has('device-preview')) return <DevicePreview />;
+  if (new URLSearchParams(location.search).get('widget') === 'desktop') return <><WidgetBridge/><DesktopWidgets key={scope}/></>;
   return (
     <div className="app-shell">
+      <WidgetBridge/>
       <a href="#main" className="skip-link">
         Aller au contenu
       </a>
@@ -200,6 +207,8 @@ export default function App() {
             <Wellbeing key={scope} />
           ) : page === 'famille' ? (
             <Family />
+          ) : page === 'widgets' ? (
+            <WidgetStudio key={scope} go={go}/>
           ) : page === 'reglages' ? (
             <Settings />
           ) : (
