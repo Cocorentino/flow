@@ -14,8 +14,8 @@ async function renderFlowWidget(id,snapshot){
  const item=snapshot?.items?.[id];if(item&&typeof snapshot.at==='string'){
   const age=Date.now()-Date.parse(snapshot.at);
   if(Number.isFinite(age)&&age>=0&&age<86400000){
-   const lines=(item.rows||[]).slice(0,2).map(r=>(r.done===true?'✓ ':'')+String(r.text||'').slice(0,100));
-   data=JSON.stringify({primary:String(item.primary).slice(0,120),secondary:String(item.secondary).slice(0,120),line1:lines[0]||'',line2:lines[1]||'',stamp:'Copie locale · '+snapshot.at.slice(0,16).replace('T',' ')+' UTC'});
+   const lines=(item.rows||[]).slice(0,2).map(r=>(r.done===true?'✓ ':'')+(String(r.text||'')+(r.detail?' · '+r.detail:'')).slice(0,100));
+   data=JSON.stringify({primary:String(item.primary).slice(0,120),secondary:String(item.secondary).slice(0,120),line1:lines[0]||'',line2:lines[1]||'',trend:(item.trend||[]).map(r=>'▁▂▃▄▅▆▇█'[Math.max(0,Math.min(7,Math.round((r.percent||0)*7/100)))]).join(' '),stamp:'Copie locale · '+new Date(snapshot.at).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});
   }
  }
  await self.widgets.updateByTag('flow-'+id,{template,data});
@@ -29,4 +29,4 @@ self.addEventListener('message',e=>{
 });
 for(const event of ['widgetinstall','widgetresume'])self.addEventListener(event,e=>{const id=e.widget?.definition?.tag?.replace(/^flow-/,'');if(id)e.waitUntil(enqueueWidgets(async()=>renderFlowWidget(id,await getWidgetSnapshot())));});
 self.addEventListener('activate',e=>e.waitUntil(enqueueWidgets(async()=>updateFlowWidgets(await getWidgetSnapshot()))));
-self.addEventListener('widgetclick',e=>{const id=String(e.action||'').startsWith('open:')?String(e.action).slice(5):'';if(!FLOW_WIDGET_IDS.includes(id))return;e.waitUntil(self.clients.openWindow(new URL(BASE+'?page='+FLOW_WIDGET_PAGES[id],self.location.origin).href));});
+self.addEventListener('widgetclick',e=>{const id=String(e.action||'').startsWith('open:')?String(e.action).slice(5):'';if(!FLOW_WIDGET_IDS.includes(id))return;e.waitUntil(self.clients.openWindow(new URL(BASE+'?page='+FLOW_WIDGET_PAGES[id]+(id==='quick'?'&capture=1':id==='focus'?'&focus=1':''),self.location.origin).href));});

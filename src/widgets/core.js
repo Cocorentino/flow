@@ -45,15 +45,16 @@ export function summaries(records,date,context={}){
  const p=due.length?Math.round(done.length*100/due.length):0;
  let streak=0;for(let i=due.length&&done.length===due.length?0:1;i<91;i++){const d=shift(date,-i),h=habits.filter(x=>isDue(x,d));if(!h.length)continue;if(!h.every(x=>checked(checks,x.id,d)))break;streak++;}
  const upcomingTasks=tasks.filter(t=>t.data.due&&t.data.due>=date&&t.data.due<=shift(date,6)&&!isDone(t,t.data.due)).sort((a,b)=>a.data.due.localeCompare(b.data.due));
- const sports=dueTasks.filter(t=>t.data.category==="Basket"),sportHabits=due.filter(h=>/sport|basket|fitness|posture|muscu|entraînement/i.test(h.data.title));
+ const sports=tasks.filter(t=>t.data.category==="Basket"&&taskDue(t,date)),sportHabits=due.filter(h=>/sport|basket|fitness|posture|muscu|entraînement/i.test(h.data.title));
+ const sportTotal=sports.length+sportHabits.length,sportDone=sports.filter(t=>isDone(t,date)).length+sportHabits.filter(h=>checked(checks,h.id,date)).length;
  const exp=inventory.filter(x=>x.data.expires&&x.data.expires<=shift(date,7)).sort((a,b)=>a.data.expires.localeCompare(b.data.expires));
  const favorites=recipes.filter(x=>x.data.favorite);
  const common=(primary,secondary,rows=[],extra={})=>({primary:short(primary),secondary:short(secondary),rows:rows.slice(0,8),...extra});
  const data={
- today:common(p+" %",done.length+" / "+due.length+" routines", [row(dueTasks.length+" tâche(s) à faire"),row(planned.length+" repas à choisir")],{percent:p}),
+ today:common(p+" %",due.length?done.length+" / "+due.length+" routines":"Aucune routine prévue", [row(dueTasks.length+" tâche(s) à faire"),row(planned.length+" repas à choisir")],{percent:p}),
  routine:common(done.length+" / "+due.length,"Routines du jour",due.map(h=>row(h.data.title,h.data.period,checked(checks,h.id,date))),{percent:p}),
  tasks:common(String(dueTasks.length),"À faire aujourd’hui",dueTasks.map(t=>row(t.data.title,t.data.priority,false))),
- fitness:common(String(sports.length+sportHabits.length),"Basket et habitudes sportives", [...sports.map(t=>row(t.data.title,"Basket",false)),...sportHabits.map(h=>row(h.data.title,"Routine",checked(checks,h.id,date)))]),
+ fitness:common(String(sportDone)+" / "+sportTotal,"Activités réalisées", [...sports.map(t=>row(t.data.title,"Basket",isDone(t,date))),...sportHabits.map(h=>row(h.data.title,"Routine",checked(checks,h.id,date)))],{percent:sportTotal?Math.round(sportDone*100/sportTotal):0}),
  streak:common(String(streak)+" j","Jours planifiés réussis", [row("Sans pression : les jours sans routine ne comptent pas.")],{trend:weekTrend}),
  focus:common("05:00","Une petite session de concentration",[row("Ouvrir Flow pour démarrer le minuteur.")]),
  calendar:common(String(upcomingTasks.length),"Échéances dans les 7 jours",upcomingTasks.map(t=>row(t.data.title,t.data.due.slice(8)+"/"+t.data.due.slice(5,7)))),
