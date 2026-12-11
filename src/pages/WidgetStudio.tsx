@@ -21,13 +21,13 @@ export function WidgetCard({ item, size, mode, accent, onOpen, theme }: { item: 
  const stat=(primary=item.primary,secondary=item.secondary)=><div className="fw2-stat"><strong>{primary}</strong><span>{secondary}</span></div>;
  const center=(primary=item.primary,secondary=item.secondary)=><div className="fw2-center"><Icon className="fw2-hero-icon"/>{stat(primary,secondary)}</div>;
  const chart=()=> <div className="fw2-chart">{(item.trend||[]).map((x,i)=><div key={i}><div className="fw2-chart-track"><i style={{height:Math.max(3,x.percent)+'%',opacity:i===6?1:.7}}/></div><small>{x.label}</small></div>)}</div>;
- const ring=()=> <svg className="fw2-ring" viewBox="0 0 120 120" role="img" aria-label={item.primary}><circle cx="60" cy="60" r="48" stroke="currentColor" opacity=".12" strokeWidth="10" fill="none"/><circle cx="60" cy="60" r="48" stroke="var(--fw-accent)" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={Math.max(0,Math.min(100,item.percent||0))*3.016+' 301.6'} transform="rotate(-90 60 60)" opacity={item.percent?1:0}/><text x="60" y="65" fontSize="29" textAnchor="middle" fill="currentColor" fontWeight="750">{item.primary.replace(/\s/g,'')}</text></svg>;
+ const ring=()=> <svg className="fw2-ring" viewBox="0 0 120 120" role="img" aria-label={item.primary}><circle cx="60" cy="60" r="48" stroke="currentColor" opacity=".12" strokeWidth="10" fill="none"/><circle cx="60" cy="60" r="48" stroke="var(--fw-accent)" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={Math.max(0,Math.min(100,item.percent||0))*3.016+' 301.6'} transform="rotate(-90 60 60)" opacity={item.percent?1:0}/><text x="60" y="65" fontSize={item.primary.replace(/\s/g,'').length>4?21:29} textAnchor="middle" fill="currentColor" fontWeight="750">{item.primary.replace(/\s/g,'')}</text></svg>;
  let body:React.ReactNode;
  switch(item.id){
  case 'today':body=<div className="fw2-today">{ring()}<div>{stat(item.secondary,'Routines du jour')}{size!=='small'&&list('summary')}</div></div>;break;
  case 'routine':body=<>{stat()}{list('checklist')}</>;break;
  case 'tasks':body=<>{stat(item.primary,'À faire')}{list('priority')}</>;break;
- case 'fitness':body=<div className="fw2-split">{center(item.primary,'Activités prévues')}{size!=='small'&&list('checklist')}</div>;break;
+ case 'fitness':body=<div className="fw2-today">{ring()}<div>{stat(item.secondary,'Basket & sport')}{size!=='small'&&list('checklist')}</div></div>;break;
  case 'streak':body=<>{center(item.primary,'Jours réussis')}{size==='large'&&chart()}</>;break;
  case 'focus':body=<div className="fw2-center fw2-focus">{stat('05:00','Un moment pour vous')}<span className="fw2-pill"><Play size={13}/> Ouvrir le minuteur</span></div>;break;
  case 'calendar':body=<>{stat(item.primary,'Dans les 7 jours')}{list('calendar')}</>;break;
