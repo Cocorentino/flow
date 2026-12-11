@@ -1,0 +1,39 @@
+name: Flow Widgets checks
+on:
+  pull_request:
+    paths:
+      - 'src/widgets/**'
+      - 'src/pages/WidgetStudio.tsx'
+      - 'src/pages/DesktopWidgets.tsx'
+      - 'src/pages/widgets.css'
+      - 'src/App.tsx'
+      - 'scripts/widgets.mjs'
+      - 'scripts/pwa.mjs'
+      - 'tests/widgets.test.ts'
+      - 'public/widgets/**'
+      - '.github/workflows/widgets-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          VITE_APP_BASE: /flow/
+      - name: Validate generated widgets
+        run: |
+          node --check dist/sw.js
+          node --check dist/widgets/Flow.js
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; const m=JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')); assert.equal(m.widgets.length,15); for(const w of m.widgets){for(const p of [w.ms_ac_template,w.data,...w.screenshots.map(s=>s.src)])assert.ok(fs.existsSync('dist/'+p),p); const card=JSON.parse(fs.readFileSync('dist/'+w.ms_ac_template,'utf8'));assert.equal(card.type,'AdaptiveCard');} console.log('15 widget definitions and assets validated');"

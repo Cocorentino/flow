@@ -1,5 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { buildWidgets } from './widgets.mjs';
+await buildWidgets();
 const paths = [];
 const base = (process.env.VITE_APP_BASE || '/').replace(/\/+$/, '/');
 async function walk(dir) {
@@ -26,5 +28,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.me
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>ws.length?ws[0].focus():self.clients.openWindow(BASE)));});
 `,
 );
+const widgetWorker=await readFile('src/widgets/windows-sw.js','utf8');
+await writeFile('dist/sw.js',(await readFile('dist/sw.js','utf8'))+'\n'+widgetWorker);
 console.log('PWA : ' + paths.length + ' fichiers précachés, version ' + version);
 
