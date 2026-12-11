@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutGrid, ExternalLink, Smartphone, Monitor, Download, CheckCircle2, Circle, Sun, ListTodo, Dumbbell, Flame, Timer, CalendarDays, Utensils, ShoppingCart, ChartNoAxesCombined, Plus, Cloud, Package, Heart, ArrowRightCircle, Play } from 'lucide-react';
 import { useFlow } from '../state';
 import { catalog, upcoming, summaries, type WidgetSummary } from '../widgets/core.js';
@@ -63,6 +63,10 @@ export function WidgetStudio({ go }: { go: (p: import('../App').Page) => void })
  const param=(id:string)=>[id,mode,theme].join('|');
  async function copy(id:string){try{await navigator.clipboard.writeText(param(id));setCopied(id);}catch{setCopied('error');}}
  const base=import.meta.env.BASE_URL;
+ const [script,setScript]=useState('');
+ const [scriptStatus,setScriptStatus]=useState('');
+ useEffect(()=>{let mounted=true;fetch(base+'widgets/Flow.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('script');return r.text();}).then(t=>{if(mounted&&t.includes('Flow V2 — family-aware'))setScript(t);}).catch(()=>{});return()=>{mounted=false;};},[base]);
+ async function copyScript(){try{await navigator.clipboard.writeText(script);setScriptStatus('Script V2 copié. Collez-le dans votre script Flow existant.');}catch{setScriptStatus('Utilisez le lien du script pour copier son contenu manuellement.');}}
  return <>
   <PageHeading eyebrow="VOTRE QUOTIDIEN, EN UN COUP D’ŒIL" title="Widget Studio" description="Composez vos widgets. Les aperçus utilisent vos données locales."/>
   <section className="panel fw-controls">
@@ -75,12 +79,12 @@ export function WidgetStudio({ go }: { go: (p: import('../App').Page) => void })
    </div>
    <p className="small-text muted">Ces préférences sont locales. Le paramètre à copier permet d’appliquer le même style dans Scriptable.</p>
   </section>
-  <div className="fw-grid">{catalog.filter(x=>(x.title+' '+x.id).toLowerCase().includes(filter.toLowerCase())).map(x=><div key={x.id} className="fw-item">
+  <div className={"fw-grid fw2-grid-"+size}>{catalog.filter(x=>(x.title+' '+x.id).toLowerCase().includes(filter.toLowerCase())).map(x=><div key={x.id} className="fw-item">
    <WidgetCard item={data[x.id]} size={size} mode={mode} accent={themes[theme]} theme={theme} onOpen={()=>go(x.page as import('../App').Page)}/>
    <div className="fw-item-tools"><code>{param(x.id)}</code><button className="button small" onClick={()=>void copy(x.id)}>{copied===x.id?<><CheckCircle2 size={14}/> Copié</>:'Copier'}</button></div>
   </div>)}</div>
   {copied==='error' && <p role="status">Copiez le paramètre manuellement.</p>}
-  <section className="panel fw-install"><h2><Smartphone size={20}/> iPhone & iPad</h2><p>Scriptable utilise son propre compte Flow et un cache local. Pour la V2, remplacez le code du script Flow existant, sans changer son nom. Les paramètres et la session sont conservés.</p><a className="button primary" href={base+'widgets/Flow.js'} download><Download size={16}/> Script Flow</a><a className="button" href={base+'widgets/guide.html'} target="_blank" rel="noreferrer">Guide d’installation</a></section>
+  <section className="panel fw-install"><h2><Smartphone size={20}/> iPhone & iPad</h2><p>Scriptable utilise son propre compte Flow et un cache local. Pour la V2, remplacez le code du script Flow existant, sans changer son nom. Les paramètres et la session sont conservés.</p><button className="button primary" disabled={!script} onClick={()=>void copyScript()}>Copier le script V2</button><a className="button" href={base+'widgets/Flow.js'} target="_blank" rel="noreferrer"><Download size={16}/> Ouvrir le script</a>{scriptStatus&&<p role="status">{scriptStatus}</p>}<a className="button" href={base+'widgets/guide.html'} target="_blank" rel="noreferrer">Guide d’installation</a></section>
   <section className="panel fw-install"><h2><Monitor size={20}/> Windows 11</h2><p>Le tableau de widgets Windows peut afficher un résumé local de Flow. Les valeurs sont masquées par défaut. Les fenêtres compactes permettent de cocher vos routines depuis le bureau.</p><label className="setting-toggle"><span>Autoriser les résumés personnels sur les widgets Windows (visibles à l’écran)</span><input type="checkbox" checked={share} onChange={toggleShare}/></label><p className="small-text muted">Le système peut conserver temporairement la dernière carte affichée. Désactivez ce partage avant de céder votre PC.</p><a className="button" href={base+'?widget=desktop'} target="_blank" rel="noreferrer">Ouvrir le tableau compact</a><a className="button" href={base+'widgets/guide.html'} target="_blank" rel="noreferrer">Guide Windows</a></section>
   <section className="panel"><h2>À venir</h2>{upcoming.map(x=><p key={x.id}><strong>{x.title}</strong> — {x.description}</p>)}</section>
  </>;
