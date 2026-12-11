@@ -1,0 +1,4 @@
+project_id = "flow"
+[functions.device]
+# Intentional: custom, scoped device tokens are validated by device_request on EVERY route.
+verify_jwt = false

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*
+!.env.example
+playwright-report/
+test-results/
+.tools/
+*.log
+*.zip
+firmware/build/
+firmware/config/flow_config.h
+*.tsbuildinfo
