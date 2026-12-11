@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Pencil, Repeat2 } from 'lucide-react';
 import { useFlow } from '../state';
 import { type FlowRecord, type Payload, makeRecord, ofKind } from '../domain/model';
@@ -119,8 +119,9 @@ function TaskEditor({ task, close }: { task?: FlowRecord<'task'>; close: () => v
 export function Tasks() {
   const { records, save, remove, date } = useFlow();
   const [view, setView] = useState('today'),
-    [edit, setEdit] = useState<FlowRecord<'task'> | 'new' | null>(null),
+    [edit, setEdit] = useState<FlowRecord<'task'> | 'new' | null>(()=>new URLSearchParams(location.search).get('capture')==='1'?'new':null),
     [historyLimit, setHistoryLimit] = useState(30);
+  useEffect(()=>{const url=new URL(location.href);if(url.searchParams.get('capture')==='1'){url.searchParams.delete('capture');history.replaceState(null,'',url);}},[]);
   const tasks = ofKind(records, 'task').sort(
     (a, b) =>
       ({ Haute: 0, Normale: 1, Douce: 2 })[a.data.priority] -
