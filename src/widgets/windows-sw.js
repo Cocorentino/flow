@@ -29,4 +29,4 @@ self.addEventListener('message',e=>{
 });
 for(const event of ['widgetinstall','widgetresume'])self.addEventListener(event,e=>{const id=e.widget?.definition?.tag?.replace(/^flow-/,'');if(id)e.waitUntil(enqueueWidgets(async()=>renderFlowWidget(id,await getWidgetSnapshot())));});
 self.addEventListener('activate',e=>e.waitUntil(enqueueWidgets(async()=>updateFlowWidgets(await getWidgetSnapshot()))));
-self.addEventListener('widgetclick',e=>{const id=String(e.action||'').startsWith('open:')?String(e.action).slice(5):'';if(!FLOW_WIDGET_IDS.includes(id))return;e.waitUntil(self.clients.openWindow(new URL(BASE+'?page='+FLOW_WIDGET_PAGES[id],self.location.origin).href));});
+self.addEventListener('widgetclick',e=>{const id=String(e.action||'').startsWith('open:')?String(e.action).slice(5):'';if(!FLOW_WIDGET_IDS.includes(id))return;e.waitUntil(self.clients.openWindow(new URL(BASE+'?page='+FLOW_WIDGET_PAGES[id]+(id==='quick'?'&capture=1':id==='focus'?'&focus=1':''),self.location.origin).href));});
