@@ -21,7 +21,7 @@ export function DesktopWidgets(){
   <header><h1>flow.</h1><button className="button small" onClick={()=>setEdit(!edit)}><LayoutGrid size={16}/> Composer</button><button className="button small" onClick={()=>go('accueil')}><ExternalLink size={16}/> Flow</button></header>
   <p className="small-text muted">{ready?(online?syncStatus:'Hors ligne'):'Chargement…'}</p>
   {edit&&<section className="panel">{catalog.map(x=><label key={x.id} className="setting-toggle"><span>{x.title}</span><input type="checkbox" checked={chosen.includes(x.id)} onChange={()=>change(x.id)}/></label>)}</section>}
-  {ready&&<div className="fw-grid">{chosen.map(id=>{const x=data[id];return x&&<div className="fw-item" key={id}><WidgetCard item={x} size="medium" mode="dark" accent="#8ecab0" onOpen={()=>go(x.page)}/>
+  {ready&&<div className="fw-grid">{chosen.map(id=>{const x=data[id];return x&&<div className="fw-item" key={id}><WidgetCard item={x} size="medium" mode="dark" accent="#8ecab0" theme="auto" onOpen={()=>go(x.page)}/>
    {id==='routine'&&<div className="fw-list">{habits.map(h=>{const done=habitDone(records,h.id,date);return <button key={h.id} type="button" disabled={busy===h.id} aria-pressed={done} onClick={()=>void toggle(h.id,done)}>{done?<CheckCircle2 size={18}/>:<Circle size={18}/>} {h.data.title}</button>})}</div>}
    {id==='tasks'&&<div className="fw-list">{tasks.slice(0,5).map(t=><button key={t.id} type="button" onClick={()=>go('taches')}><Circle size={17}/> {t.data.title}</button>)}</div>}
   </div>})}</div>}
