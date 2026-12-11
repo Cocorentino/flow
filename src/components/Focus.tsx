@@ -34,8 +34,9 @@ export function Focus() {
     const id = setInterval(tick, 300);
     return () => clearInterval(id);
   }, [end]);
+  useEffect(()=>{const url=new URL(location.href);if(url.searchParams.get("focus")==="1"){document.getElementById("flow-focus")?.scrollIntoView({block:"center"});url.searchParams.delete("focus");history.replaceState(null,"",url);}},[]);
   return (
-    <div className="focus-card">
+    <div className="focus-card" id="flow-focus">
       <div>
         <p className="eyebrow">UN PETIT ÉLAN</p>
         <h3>Juste cinq minutes.</h3>
