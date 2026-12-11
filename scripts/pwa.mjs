@@ -11,7 +11,7 @@ async function walk(dir) {
 }
 await walk('dist');
 const hash = createHash('sha256');
-for (const path of paths) hash.update(await readFile('dist' + path));
+for (const path of paths) hash.update(await readFile('dist/' + path.slice(base.length)));
 const version = hash.digest('hex').slice(0, 12);
 await writeFile(
   'dist/sw.js',
@@ -27,3 +27,4 @@ self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil
 `,
 );
 console.log('PWA : ' + paths.length + ' fichiers précachés, version ' + version);
+
