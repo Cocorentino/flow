@@ -72,7 +72,7 @@ function render(snapshot,id,mode,theme,stale,familyOverride){
  const family=familyOverride||config.widgetFamily||"medium",small=family==="small",large=family==="large"||family==="extraLarge";
  const actualMode=mode==="auto"?(Device.isUsingDarkAppearance()?"dark":"light"):mode;
  const v=widgetVisual(id,actualMode,theme),limits=widgetFamilyLimits(family);
- const grad=new LinearGradient();grad.colors=[new Color(v.background),new Color(actualMode==="light"?"#ffffff":"#10151c")];grad.locations=[0,1];w.backgroundGradient=grad;
+ const grad=new LinearGradient();grad.startPoint=new Point(0,0);grad.endPoint=new Point(1,1);grad.colors=[new Color(v.background),new Color(actualMode==="light"?"#ffffff":"#10151c")];grad.locations=[0,1];w.backgroundGradient=grad;
  w.setPadding(small?12:15,small?12:16,small?11:13,small?12:16);
  w.refreshAfterDate=new Date(Date.now()+20*60000);w.url=FLOW+"?page="+meta.page;
  const h=w.addStack();h.centerAlignContent();iconV(h,v.symbol,13,v.color);h.addSpacer(5);textV(h,v.label,11,v.color,"bold");h.addSpacer();if(!small)textV(h,"flow.",12,v.muted,"bold");
@@ -80,7 +80,7 @@ function render(snapshot,id,mode,theme,stale,familyOverride){
  if(!item){w.addSpacer();centerV(w,s=>iconV(s,"lock.shield",28,v.color));centerV(w,s=>textV(s,"Connexion",18,v.foreground,"bold"));centerV(w,s=>textV(s,"Ouvrir Scriptable",11,v.muted));w.addSpacer();w.url="scriptable:///run?scriptName="+encodeURIComponent(Script.name());return w;}
  const hero=(parent,val=item.primary,sub=item.secondary,sz=limits.hero)=>{textV(parent,val,sz,v.foreground,"bold","center",2);parent.addSpacer(2);textV(parent,sub,11,v.muted,"medium","center",2);};
  const rows=item.rows||[];
- const centeredHero=(symbol,val,sub)=>{w.addSpacer();centerV(w,s=>iconV(s,symbol,small?25:large?48:32,v.color));w.addSpacer(3);centerV(w,s=>hero(vertical(s),val,sub));w.addSpacer();};
+ const centeredHero=(symbol,val,sub)=>{w.addSpacer();centerV(w,s=>iconV(s,symbol,small?25:large?48:32,v.color));w.addSpacer(3);hero(w,val,sub,small&&String(val).length>10?19:limits.hero);w.addSpacer();};
  function vertical(p){const a=p.addStack();a.layoutVertically();a.centerAlignContent();return a;}
  function twoColumn(buildLeft,buildRight){const body=w.addStack();body.centerAlignContent();const left=vertical(body);buildLeft(left);body.addSpacer(14);const right=vertical(body);buildRight(right);}
  switch(id){
@@ -110,7 +110,7 @@ function render(snapshot,id,mode,theme,stale,familyOverride){
   else{twoColumn(l=>{iconV(l,"fork.knife",large?55:38,v.color);textV(l,item.primary+" repas",22,v.foreground,"bold");},r=>{textV(r,rows[0]?.text||"Menu à composer",large?26:19,v.foreground,"bold","left",2);r.addSpacer(4);if(rows.length>1)listV(r,rows.slice(1),v,large?4:1,"meal");else textV(r,"Menu de la semaine",11,v.muted);});w.addSpacer();}
   break;
  case "shopping":
-  textV(w,item.primary,small?26:32,v.foreground,"bold");textV(w,"À acheter",11,v.muted);w.addSpacer(5);if(rows.length)listV(w,rows,v,small?2:large?6:3,"shopping");else emptyV(w,"Liste terminée",v);w.addSpacer();break;
+  textV(w,item.primary,small?26:32,v.foreground,"bold");textV(w,"À acheter",11,v.muted);w.addSpacer(5);if(rows.length)listV(w,rows,v,small?1:large?6:3,"shopping");else emptyV(w,"Liste terminée",v);w.addSpacer();break;
  case "progress":
   textV(w,item.primary,small?22:30,v.foreground,"bold");textV(w,"7 derniers jours",11,v.muted);w.addSpacer(5);centerV(w,s=>chartV(s,item.trend,v,small?119:large?250:210,small?46:large?120:57));w.addSpacer();break;
  case "quick":
@@ -126,7 +126,7 @@ function render(snapshot,id,mode,theme,stale,familyOverride){
   w.addSpacer();centerV(w,s=>iconV(s,"arrow.right.circle.fill",small?28:42,v.color));w.addSpacer(5);textV(w,item.primary,small?18:large?36:24,v.foreground,"bold","center",2);centerV(w,s=>textV(s,item.secondary,10,v.muted,"medium","center"));w.addSpacer();break;
  default:hero(w);
  }
- const at=localWidgetTime(snapshot.at);if(at){textV(w,(stale?"Copie · "+String(snapshot.date||"")+" · ":"")+at,9,v.muted,"regular","center",1);}
+ const at=localWidgetTime(snapshot.at);if(at){textV(w,(stale?"Copie · "+String(snapshot.date||"")+" · ":"Actualisé · ")+at,9,v.muted,"regular","center",1);}
  return w;
 }
 async function menu(){const a=new Alert();a.title="Flow Widgets";a.message="Choisissez une action. Les widgets ouvrent Flow pour modifier les données.";a.addAction(read(SESSION)?"Actualiser et prévisualiser":"Se connecter");a.addAction("Changer de compte");a.addDestructiveAction("Déconnecter et effacer le cache");a.addCancelAction("Fermer");const n=await a.presentSheet();if(n===2){clear();return false;}if(n===1){clear();return await signIn();}if(n===0&&!read(SESSION))return await signIn();return n===0;}
